@@ -161,7 +161,6 @@ export default function AddProduct() {
         price: numericPrice,
         stock: numericStock,
         image_url: imageData.publicUrl,
-        status: "pending",
       });
 
       if (insertError) {
