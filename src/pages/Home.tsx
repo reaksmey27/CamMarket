@@ -9,6 +9,7 @@ import { getProducts } from "../services/productService";
 import { addToCart as addProductToCart, getCart } from "../services/cartService";
 import { addFavorite, getFavoriteProductIds, removeFavorite } from "../services/favoriteService";
 import { getCategories, type Category } from "../services/categoryService";
+import { getProductRatings, type ProductRatingSummary } from "../services/ratingService";
 import type { Product } from "../types/product";
 
 const categoryDesign: Record<string, { icon: string; tint: string }> = {
@@ -28,6 +29,7 @@ export default function Home() {
   const [favorites, setFavorites] = useState<string[]>([]);
   const [favoriteBusyId, setFavoriteBusyId] = useState<string | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
+  const [ratings, setRatings] = useState<Record<string, ProductRatingSummary>>({});
   const [productsLoading, setProductsLoading] = useState(true);
   const [productError, setProductError] = useState("");
   const [addingToCartId, setAddingToCartId] = useState<string | null>(null);
@@ -78,6 +80,16 @@ export default function Home() {
       if (active) setCategories(data);
     }).catch((error) => {
       console.error("Could not load categories:", error);
+    });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    getProductRatings().then((data) => {
+      if (active) setRatings(data);
+    }).catch((error) => {
+      console.error("Could not load product ratings:", error);
     });
     return () => { active = false; };
   }, []);
@@ -362,6 +374,15 @@ export default function Home() {
                 <div className="product-info">
                   {product.category?.name && <span className="product-category">{product.category.name}</span>}
                   <Link className="product-title-link" to={`/product/${product.id}`}><h3>{product.name}</h3></Link>
+                  {ratings[product.id] ? (
+                    <div className="rating-row" aria-label={`${ratings[product.id].average.toFixed(1)} out of 5 stars, ${ratings[product.id].count} reviews`}>
+                      <Star size={14} fill="currentColor" aria-hidden="true" />
+                      <b>{ratings[product.id].average.toFixed(1)}</b>
+                      <small>({ratings[product.id].count} {ratings[product.id].count === 1 ? "review" : "reviews"})</small>
+                    </div>
+                  ) : (
+                    <p className="rating-empty">No reviews yet</p>
+                  )}
                   {product.description && <p className="product-description">{product.description}</p>}
                   <div className="price-row"><b>${Number(product.price).toFixed(2)}</b></div>
                   <div className="stock-row">{product.stock} available</div>
