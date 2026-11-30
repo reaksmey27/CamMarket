@@ -106,6 +106,7 @@ export default function SellerDashboard() {
           <Link className="seller-add-button" to="/seller/products/new">
             <PackagePlus size={17} /> Add Product
           </Link>
+          <Link className="seller-profile-button" to="/seller/profile">Manage Shop Profile</Link>
         </header>
 
         {notice && <p className="seller-success" role="status">{notice}</p>}

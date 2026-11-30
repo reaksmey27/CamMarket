@@ -183,6 +183,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .seller-add-button { min-height: 42px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; border: 0; border-radius: 8px; background: #1764e8; color: white; font-size: 12px; font-weight: 700; }
 .seller-add-button { text-decoration: none; }
 .seller-add-button:hover { background: #0f50c4; }
+.seller-profile-button { min-height: 42px; display: inline-flex; align-items: center; padding: 0 13px; border: 1px solid #d0d5dd; border-radius: 8px; color: #344054; text-decoration: none; font-size: 11px; font-weight: 700; }
+.seller-profile-button:hover { border-color: #1764e8; color: #1764e8; }
 .seller-success { margin: 0 0 16px; padding: 12px 14px; border: 1px solid #abefc6; border-radius: 8px; background: #ecfdf3; color: #067647; font-size: 12px; }
 .seller-error { margin: 0 0 16px; padding: 12px 14px; border: 1px solid #fecdca; border-radius: 8px; background: #fef3f2; color: #b42318; font-size: 12px; }
 .seller-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 13px; margin-bottom: 18px; }
@@ -242,6 +244,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .edit-product-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; }
 .edit-product-actions .auth-submit { width: auto; min-width: 150px; padding: 0 18px; }
 .edit-cancel-button { min-height: 47px; display: inline-flex; align-items: center; padding: 0 16px; border: 1px solid #d0d5dd; border-radius: 9px; color: #344054; text-decoration: none; font-size: 12px; }
+.seller-profile-card { max-width: 720px; }
+.seller-profile-note { margin: 7px 0 2px; color: #667085; font-size: 10px; line-height: 1.5; }
 footer { background: #07152f; color: #d0d5dd; padding: 28px 0; }
 .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; font-size: 11px; }
 .footer-brand strong { color: white; }.footer-brand small { color: #98a2b3; }.footer-inner p { margin: 0; }.footer-inner > span { color: #98a2b3; }

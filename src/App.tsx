@@ -10,6 +10,7 @@ import Cart from "./pages/Cart";
 import SellerDashboard from "./pages/SellerDashboard";
 import AddProduct from "./pages/AddProduct";
 import EditProduct from "./pages/EditProduct";
+import SellerProfile from "./pages/SellerProfile";
 
 export default function App() {
   return (
@@ -24,6 +25,7 @@ export default function App() {
           <Route path="/profile" element={<Profile />} />
           <Route path="/cart" element={<Cart />} />
           <Route path="/seller/dashboard" element={<SellerDashboard />} />
+          <Route path="/seller/profile" element={<SellerProfile />} />
           <Route path="/seller/products/new" element={<AddProduct />} />
           <Route path="/seller/products/:id/edit" element={<EditProduct />} />
         </Route>
