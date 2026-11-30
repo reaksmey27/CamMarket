@@ -14,6 +14,7 @@ import SellerProfile from "./pages/SellerProfile";
 import ShopDetails from "./pages/ShopDetails";
 import Favorites from "./pages/Favorites";
 import Search from "./pages/Search";
+import Category from "./pages/Category";
 
 export default function App() {
   return (
@@ -25,6 +26,7 @@ export default function App() {
         <Route path="/product/:id" element={<ProductDetails />} />
         <Route path="/shop/:id" element={<ShopDetails />} />
         <Route path="/search" element={<Search />} />
+        <Route path="/category/:id" element={<Category />} />
         <Route element={<ProtectedRoute />}>
           <Route path="/account" element={<Account />} />
           <Route path="/profile" element={<Profile />} />

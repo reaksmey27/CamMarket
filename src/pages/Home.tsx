@@ -8,22 +8,22 @@ import { useAuth } from "../context/AuthContext";
 import { getProducts } from "../services/productService";
 import { addToCart as addProductToCart, getCart } from "../services/cartService";
 import { addFavorite, getFavoriteProductIds, removeFavorite } from "../services/favoriteService";
+import { getCategories, type Category } from "../services/categoryService";
 import type { Product } from "../types/product";
 
-const categories = [
-  { name: "Electronics", icon: "🎧", tint: "blue" },
-  { name: "Fashion", icon: "👕", tint: "pink" },
-  { name: "Home & Kitchen", icon: "🛋️", tint: "green" },
-  { name: "Beauty", icon: "🧴", tint: "purple" },
-  { name: "Sports", icon: "🏀", tint: "orange" },
-  { name: "Books", icon: "📘", tint: "yellow" },
-  { name: "Toys", icon: "🧸", tint: "rose" },
-  { name: "More", icon: "•••", tint: "gray" },
-];
+const categoryDesign: Record<string, { icon: string; tint: string }> = {
+  Electronics: { icon: "🎧", tint: "blue" },
+  Fashion: { icon: "👕", tint: "pink" },
+  "Home & Kitchen": { icon: "🛋️", tint: "green" },
+  Beauty: { icon: "🧴", tint: "purple" },
+  Sports: { icon: "🏀", tint: "orange" },
+  Books: { icon: "📘", tint: "yellow" },
+  Toys: { icon: "🧸", tint: "rose" },
+};
 
 export default function Home() {
   const [query, setQuery] = useState("");
-  const [activeCategory, setActiveCategory] = useState("All");
+  const [categories, setCategories] = useState<Category[]>([]);
   const [cartCount, setCartCount] = useState(0);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [favoriteBusyId, setFavoriteBusyId] = useState<string | null>(null);
@@ -69,6 +69,16 @@ export default function Home() {
     }
 
     void loadProducts();
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    getCategories().then((data) => {
+      if (active) setCategories(data);
+    }).catch((error) => {
+      console.error("Could not load categories:", error);
+    });
     return () => { active = false; };
   }, []);
 
@@ -126,9 +136,8 @@ export default function Home() {
 
   const filteredProducts = useMemo(() => products.filter((product) => {
     const matchesQuery = product.name.toLowerCase().includes(query.toLowerCase());
-    const matchesCategory = activeCategory === "All" || product.category?.name === activeCategory;
-    return matchesQuery && matchesCategory;
-  }), [products, query, activeCategory]);
+    return matchesQuery;
+  }), [products, query]);
 
   const handleAddToCart = async (productId: string, name: string) => {
     setAddingToCartId(productId);
@@ -309,12 +318,15 @@ export default function Home() {
 
         <section className="site-container category-section" id="categories">
           <div className="category-grid">
-            {categories.map((category) => (
-              <button key={category.name} className={`category-card ${activeCategory === category.name ? "selected" : ""}`} onClick={() => setActiveCategory(activeCategory === category.name ? "All" : category.name)}>
-                <span className={`category-icon ${category.tint}`}>{category.icon}</span>
-                <span>{category.name}</span>
-              </button>
-            ))}
+            {categories.map((category) => {
+              const design = categoryDesign[category.name] ?? { icon: "•••", tint: "gray" };
+              return (
+                <Link key={category.id} to={`/category/${category.id}`} className="category-card">
+                  <span className={`category-icon ${design.tint}`}>{design.icon}</span>
+                  <span>{category.name}</span>
+                </Link>
+              );
+            })}
           </div>
         </section>
 
@@ -327,8 +339,8 @@ export default function Home() {
 
         <section className="site-container products-section" id="products">
           <div className="section-heading">
-            <div><span className="eyebrow">HANDPICKED FOR YOU</span><h2>{activeCategory === "All" ? "Featured Products" : activeCategory}</h2></div>
-            <button onClick={() => setActiveCategory("All")}>View All <ArrowRight size={17} /></button>
+            <div><span className="eyebrow">HANDPICKED FOR YOU</span><h2>Featured Products</h2></div>
+            <button onClick={() => setQuery("")}>View All <ArrowRight size={17} /></button>
           </div>
           {productsLoading ? (
             <div className="empty-state">Loading products…</div>
