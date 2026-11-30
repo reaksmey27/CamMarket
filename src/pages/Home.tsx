@@ -7,6 +7,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { getProducts } from "../services/productService";
 import { addToCart as addProductToCart, getCart } from "../services/cartService";
+import { addFavorite, getFavoriteProductIds, removeFavorite } from "../services/favoriteService";
 import type { Product } from "../types/product";
 
 const categories = [
@@ -25,6 +26,7 @@ export default function Home() {
   const [activeCategory, setActiveCategory] = useState("All");
   const [cartCount, setCartCount] = useState(0);
   const [favorites, setFavorites] = useState<string[]>([]);
+  const [favoriteBusyId, setFavoriteBusyId] = useState<string | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
   const [productsLoading, setProductsLoading] = useState(true);
   const [productError, setProductError] = useState("");
@@ -88,6 +90,23 @@ export default function Home() {
   }, [loading, user]);
 
   useEffect(() => {
+    let active = true;
+    if (loading) return () => { active = false; };
+    if (!user) {
+      setFavorites([]);
+      return () => { active = false; };
+    }
+
+    getFavoriteProductIds().then((ids) => {
+      if (active) setFavorites(ids);
+    }).catch((error) => {
+      console.error("Could not load favorites:", error);
+    });
+
+    return () => { active = false; };
+  }, [loading, user]);
+
+  useEffect(() => {
     if (!profileMenuOpen) return;
 
     const closeOnOutsideClick = (event: PointerEvent) => {
@@ -130,8 +149,26 @@ export default function Home() {
     }
   };
 
-  const toggleFavorite = (id: string) => {
-    setFavorites((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
+  const toggleFavorite = async (id: string) => {
+    if (!user) {
+      navigate("/login");
+      return;
+    }
+    if (favoriteBusyId) return;
+
+    const wasFavorite = favorites.includes(id);
+    setFavoriteBusyId(id);
+    setFavorites((current) => wasFavorite ? current.filter((item) => item !== id) : [...current, id]);
+    try {
+      if (wasFavorite) await removeFavorite(id);
+      else await addFavorite(id);
+    } catch (error) {
+      setFavorites((current) => wasFavorite ? [...current, id] : current.filter((item) => item !== id));
+      setNotice(error instanceof Error ? error.message : "Could not update your favorites.");
+      window.setTimeout(() => setNotice(""), 3000);
+    } finally {
+      setFavoriteBusyId(null);
+    }
   };
 
   const handleSignOut = async () => {
@@ -213,7 +250,7 @@ export default function Home() {
             ) : !loading ? (
               <Link className="account-link" aria-label="Account" to="/login"><UserRound /></Link>
             ) : null}
-            <button aria-label="Wishlist" onClick={() => setNotice(`You have ${favorites.length} saved products`)}><Heart /></button>
+            <button aria-label={`Wishlist with ${favorites.length} saved products`} onClick={() => navigate(user ? "/favorites" : "/login")}><Heart /><span className="wishlist-count">{favorites.length}</span></button>
             <button className="cart-button" aria-label={`Shopping cart with ${cartCount} items`} onClick={() => navigate("/cart")}>
               <ShoppingCart /><span>{cartCount}</span>
             </button>
@@ -301,7 +338,7 @@ export default function Home() {
                       ? <img src={product.image_url} alt={product.name} loading="lazy" />
                       : <div className="product-image-placeholder" aria-label="No product image"><ShoppingCart /></div>}
                   </Link>
-                  <button className={`favorite-button ${favorites.includes(product.id) ? "favorited" : ""}`} onClick={() => toggleFavorite(product.id)} aria-label="Save product"><Heart size={18} fill={favorites.includes(product.id) ? "currentColor" : "none"} /></button>
+                  <button type="button" className={`favorite-button ${favorites.includes(product.id) ? "favorited" : ""}`} disabled={favoriteBusyId === product.id} onClick={() => void toggleFavorite(product.id)} aria-label={favorites.includes(product.id) ? `Remove ${product.name} from favorites` : `Save ${product.name} to favorites`} aria-pressed={favorites.includes(product.id)}><Heart size={18} fill={favorites.includes(product.id) ? "currentColor" : "none"} /></button>
                   <span className="product-badge">{product.stock > 0 ? "IN STOCK" : "SOLD OUT"}</span>
                 </div>
                 <div className="product-info">
