@@ -6,7 +6,7 @@ export type Product = {
   stock: number;
   image_url: string | null;
   category_id: number | null;
-  category: { name: string } | null;
+  category?: { name: string } | null;
   status: string;
   created_at: string;
 };

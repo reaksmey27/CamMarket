@@ -264,15 +264,17 @@ export default function Home() {
             {filteredProducts.map((product) => (
               <article className="product-card" key={product.id}>
                 <div className="product-image-wrap">
-                  {product.image_url
-                    ? <img src={product.image_url} alt={product.name} loading="lazy" />
-                    : <div className="product-image-placeholder" aria-label="No product image"><ShoppingCart /></div>}
+                  <Link className="product-image-link" to={`/product/${product.id}`} aria-label={`View ${product.name}`}>
+                    {product.image_url
+                      ? <img src={product.image_url} alt={product.name} loading="lazy" />
+                      : <div className="product-image-placeholder" aria-label="No product image"><ShoppingCart /></div>}
+                  </Link>
                   <button className={`favorite-button ${favorites.includes(product.id) ? "favorited" : ""}`} onClick={() => toggleFavorite(product.id)} aria-label="Save product"><Heart size={18} fill={favorites.includes(product.id) ? "currentColor" : "none"} /></button>
                   <span className="product-badge">{product.stock > 0 ? "IN STOCK" : "SOLD OUT"}</span>
                 </div>
                 <div className="product-info">
                   {product.category?.name && <span className="product-category">{product.category.name}</span>}
-                  <h3>{product.name}</h3>
+                  <Link className="product-title-link" to={`/product/${product.id}`}><h3>{product.name}</h3></Link>
                   {product.description && <p className="product-description">{product.description}</p>}
                   <div className="price-row"><b>${Number(product.price).toFixed(2)}</b></div>
                   <div className="stock-row">{product.stock} available</div>
