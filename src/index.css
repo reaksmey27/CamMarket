@@ -116,12 +116,19 @@ footer { background: #07152f; color: #d0d5dd; padding: 28px 0; }
 .toast button { border: 0; background: transparent; color: white; font-size: 20px; cursor: pointer; }
 .account-link { display: inline-flex; align-items: center; border: 0; background: transparent; color: #172033; padding: 4px; text-decoration: none; }
 .account-link:hover { color: #1764e8; }
-.profile-avatar-link { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; text-decoration: none; }
-.profile-avatar-link:hover .nav-avatar { border-color: #1764e8; box-shadow: 0 0 0 3px #1764e81a; }
-.profile-avatar-link:focus-visible { outline: 3px solid #1764e866; outline-offset: 3px; }
+.profile-control { position: relative; }
+.profile-avatar-button { display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+.profile-avatar-button:hover .nav-avatar, .profile-avatar-button[aria-expanded="true"] .nav-avatar { border-color: #1764e8; box-shadow: 0 0 0 3px #1764e81a; }
+.profile-avatar-button:focus-visible { outline: 3px solid #1764e866; outline-offset: 3px; }
 .nav-avatar { width: 32px; height: 32px; flex: 0 0 32px; display: grid; place-items: center; overflow: hidden; border: 1px solid #e4e7ec; border-radius: 50%; background: #f2f4f7; color: #667085; }
 .nav-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .nav-avatar svg { width: 17px; height: 17px; }
+.profile-menu { position: absolute; z-index: 30; top: calc(100% + 9px); right: 0; width: 170px; padding: 6px; border: 1px solid #eaecf0; border-radius: 11px; background: white; box-shadow: 0 12px 32px #10182824; }
+.profile-menu-item { width: 100%; display: flex; align-items: center; gap: 9px; padding: 10px; border: 0; border-radius: 7px; background: transparent; color: #344054; text-align: left; text-decoration: none; font-size: 12px; cursor: pointer; }
+.profile-menu-item:hover { background: #f2f4f7; }
+.profile-menu-item.logout:hover { background: #fef3f2; color: #b42318; }
+.profile-menu-item svg { width: 17px; height: 17px; }
+.profile-menu-item:focus-visible { outline: 3px solid #1764e866; outline-offset: 2px; }
 .profile-loading { color: #667085; font-size: 13px; }
 .profile-card { text-align: center; }
 .profile-card .auth-brand { display: flex; width: max-content; margin-bottom: 24px; }

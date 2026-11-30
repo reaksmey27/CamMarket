@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight, Search, UserRound, Heart, ShoppingCart, Truck, Headphones,
-  ShieldCheck, RefreshCw, Tag, Menu, X, ChevronRight, Star, MapPin
+  ShieldCheck, RefreshCw, Tag, Menu, X, ChevronRight, Star, MapPin, LogOut
 } from "lucide-react";
 import { Link, Route, Routes } from "react-router-dom";
 import type { User } from "@supabase/supabase-js";
@@ -37,6 +37,8 @@ function HomePage() {
   const [notice, setNotice] = useState("");
   const [user, setUser] = useState<User | null>(null);
   const [avatarFailed, setAvatarFailed] = useState(false);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const profileMenuRef = useRef<HTMLDivElement>(null);
 
   const avatarUrl = typeof user?.user_metadata.avatar_url === "string"
     ? user.user_metadata.avatar_url
@@ -50,6 +52,24 @@ function HomePage() {
       : user?.email ?? "My profile";
 
   useEffect(() => setAvatarFailed(false), [avatarUrl]);
+
+  useEffect(() => {
+    if (!profileMenuOpen) return;
+
+    const closeOnOutsideClick = (event: PointerEvent) => {
+      if (!profileMenuRef.current?.contains(event.target as Node)) setProfileMenuOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setProfileMenuOpen(false);
+    };
+
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [profileMenuOpen]);
 
   useEffect(() => {
     let mounted = true;
@@ -81,6 +101,12 @@ function HomePage() {
 
   const toggleFavorite = (id: number) => {
     setFavorites((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
+  };
+
+  const handleSignOut = async () => {
+    const { error } = await supabase.auth.signOut();
+    setProfileMenuOpen(false);
+    setNotice(error ? error.message : "You have been signed out");
   };
 
   return (
@@ -120,13 +146,35 @@ function HomePage() {
 
           <div className="nav-actions">
             {user ? (
-              <Link className="profile-avatar-link" to="/profile" aria-label={`Open ${profileName}'s profile`} title={profileName}>
+              <div className="profile-control" ref={profileMenuRef}>
+                <button
+                  className="profile-avatar-button"
+                  type="button"
+                  aria-label="Open profile menu"
+                  aria-haspopup="true"
+                  aria-expanded={profileMenuOpen}
+                  title={profileName}
+                  onClick={() => setProfileMenuOpen((open) => !open)}
+                >
                   <span className="nav-avatar">
                     {avatarUrl && !avatarFailed
                       ? <img src={avatarUrl} alt="" referrerPolicy="no-referrer" onError={() => setAvatarFailed(true)} />
                       : <UserRound aria-hidden="true" />}
                   </span>
-              </Link>
+                </button>
+                {profileMenuOpen && (
+                  <div className="profile-menu" id="profile-menu">
+                    <Link className="profile-menu-item" to="/profile" onClick={() => setProfileMenuOpen(false)}>
+                      <UserRound aria-hidden="true" />
+                      <span>Profile</span>
+                    </Link>
+                    <button className="profile-menu-item logout" type="button" onClick={handleSignOut}>
+                      <LogOut aria-hidden="true" />
+                      <span>Log out</span>
+                    </button>
+                  </div>
+                )}
+              </div>
             ) : (
               <Link className="account-link" aria-label="Account" to="/login"><UserRound /></Link>
             )}
