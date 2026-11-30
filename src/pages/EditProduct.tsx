@@ -1,12 +1,19 @@
 import { useEffect, useState } from "react";
-import type { FormEvent } from "react";
+import type { ChangeEvent, FormEvent } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, PackagePlus, ShoppingCart } from "lucide-react";
+import { ArrowLeft, ImagePlus, PackagePlus, ShoppingCart } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { supabase } from "../lib/supabase";
 import { getCategories } from "../services/categoryService";
 import type { Category } from "../services/categoryService";
 import type { Product } from "../types/product";
+
+const imageExtensions: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
+const maxImageSize = 5 * 1024 * 1024;
 
 export default function EditProduct() {
   const { id } = useParams();
@@ -21,6 +28,9 @@ export default function EditProduct() {
   const [price, setPrice] = useState("");
   const [stock, setStock] = useState("");
   const [categoryId, setCategoryId] = useState("");
+  const [currentImage, setCurrentImage] = useState("");
+  const [newImage, setNewImage] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -67,6 +77,7 @@ export default function EditProduct() {
         setPrice(String(loadedProduct.price));
         setStock(String(loadedProduct.stock));
         setCategoryId(String(loadedProduct.category_id ?? ""));
+        setCurrentImage(loadedProduct.image_url ?? "");
       } catch (loadError) {
         if (active) setError(loadError instanceof Error ? loadError.message : "Could not load this product.");
       } finally {
@@ -77,6 +88,16 @@ export default function EditProduct() {
     void loadProduct();
     return () => { active = false; };
   }, [authLoading, id, user]);
+
+  useEffect(() => {
+    if (!newImage) {
+      setPreviewUrl("");
+      return;
+    }
+    const objectUrl = URL.createObjectURL(newImage);
+    setPreviewUrl(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [newImage]);
 
   if (authLoading || loading) {
     return <main className="seller-page"><p className="profile-loading">Loading product…</p></main>;
@@ -109,9 +130,26 @@ export default function EditProduct() {
     if (!Number.isFinite(numericPrice) || numericPrice < 0) return setError("Enter a valid non-negative price.");
     if (!Number.isInteger(numericStock) || numericStock < 0) return setError("Stock must be a whole number of 0 or more.");
     if (!categories.some((category) => category.id === numericCategoryId)) return setError("Select a valid product category.");
+    if (newImage && !imageExtensions[newImage.type]) return setError("Use a JPG, PNG, or WebP image.");
+    if (newImage && newImage.size > maxImageSize) return setError("Image must be 5 MB or smaller.");
 
     setSaving(true);
+    let uploadedPath: string | null = null;
+    let updateCompleted = false;
     try {
+      let imageUrl = currentImage;
+      if (newImage) {
+        const extension = imageExtensions[newImage.type];
+        uploadedPath = `${user.id}/${crypto.randomUUID()}.${extension}`;
+        const { error: uploadError } = await supabase.storage
+          .from("product-images")
+          .upload(uploadedPath, newImage, { contentType: newImage.type, upsert: false });
+        if (uploadError) throw uploadError;
+
+        const { data: imageData } = supabase.storage.from("product-images").getPublicUrl(uploadedPath);
+        imageUrl = imageData.publicUrl;
+      }
+
       const { data, error: updateError } = await supabase
         .from("products")
         .update({
@@ -120,6 +158,7 @@ export default function EditProduct() {
           price: numericPrice,
           stock: numericStock,
           category_id: numericCategoryId,
+          image_url: imageUrl || null,
         })
         .eq("id", id)
         .eq("seller_id", user.id)
@@ -128,12 +167,22 @@ export default function EditProduct() {
 
       if (updateError) throw updateError;
       if (!data) throw new Error("Product was not updated. Check seller access and database policies.");
+      updateCompleted = true;
       navigate("/seller/dashboard", { state: { notice: "Product updated successfully." } });
     } catch (updateError) {
+      if (uploadedPath && !updateCompleted) {
+        const { error: cleanupError } = await supabase.storage.from("product-images").remove([uploadedPath]);
+        if (cleanupError) console.error("Could not remove unused replacement image:", cleanupError.message);
+      }
       setError(updateError instanceof Error ? updateError.message : "Could not update this product.");
     } finally {
       setSaving(false);
     }
+  }
+
+  function handleImageChange(event: ChangeEvent<HTMLInputElement>) {
+    setNewImage(event.target.files?.[0] ?? null);
+    setError("");
   }
 
   if (!product) {
@@ -159,8 +208,6 @@ export default function EditProduct() {
         </div>
 
         {error && <p className="seller-error" role="alert">{error}</p>}
-        {product.image_url && <img className="edit-product-image" src={product.image_url} alt={product.name} />}
-
         <form className="add-product-form" onSubmit={handleSubmit}>
           <label htmlFor="edit-product-name">Product name</label>
           <input id="edit-product-name" value={name} onChange={(event) => setName(event.target.value)} maxLength={120} required />
@@ -179,9 +226,18 @@ export default function EditProduct() {
             {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
           </select>
 
+          <label htmlFor="edit-product-image">Product image</label>
+          <div className="image-upload-box">
+            {(previewUrl || currentImage)
+              ? <img className="add-product-preview" src={previewUrl || currentImage} alt={`${product.name} preview`} />
+              : <ImagePlus size={28} />}
+            <input id="edit-product-image" type="file" accept="image/jpeg,image/png,image/webp" onChange={handleImageChange} disabled={saving} />
+            <small>{newImage ? `Selected: ${newImage.name}` : "Choose a new JPG, PNG or WebP image · up to 5 MB"}</small>
+          </div>
+
           <div className="edit-product-actions">
             <Link className="edit-cancel-button" to="/seller/dashboard">Cancel</Link>
-            <button className="auth-submit" type="submit" disabled={saving}>{saving ? "Saving…" : "Save Changes"}</button>
+            <button className="auth-submit" type="submit" disabled={saving}>{saving ? newImage ? "Uploading and saving…" : "Saving…" : "Save Changes"}</button>
           </div>
         </form>
       </section>
