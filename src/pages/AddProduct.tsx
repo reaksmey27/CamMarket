@@ -4,6 +4,8 @@ import { Link, Navigate, useNavigate } from "react-router-dom";
 import { ArrowLeft, ImagePlus, PackagePlus, ShoppingCart } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../context/AuthContext";
+import { getCategories } from "../services/categoryService";
+import type { Category } from "../services/categoryService";
 
 const allowedImageTypes: Record<string, string> = {
   "image/jpeg": "jpg",
@@ -22,6 +24,9 @@ export default function AddProduct() {
   const [price, setPrice] = useState("");
   const [stock, setStock] = useState("1");
   const [categoryId, setCategoryId] = useState("");
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [categoriesLoading, setCategoriesLoading] = useState(true);
+  const [categoriesError, setCategoriesError] = useState("");
   const [image, setImage] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -68,6 +73,25 @@ export default function AddProduct() {
     return () => URL.revokeObjectURL(url);
   }, [image]);
 
+  useEffect(() => {
+    if (!isSeller) return;
+    let active = true;
+
+    async function loadCategories() {
+      try {
+        const data = await getCategories();
+        if (active) setCategories(data);
+      } catch (loadError) {
+        if (active) setCategoriesError(loadError instanceof Error ? loadError.message : "Could not load categories.");
+      } finally {
+        if (active) setCategoriesLoading(false);
+      }
+    }
+
+    void loadCategories();
+    return () => { active = false; };
+  }, [isSeller]);
+
   if (authLoading || sellerCheckLoading) {
     return <main className="seller-page"><p className="profile-loading">Checking seller access…</p></main>;
   }
@@ -105,7 +129,7 @@ export default function AddProduct() {
     if (!normalizedName) return setError("Enter a product name.");
     if (!Number.isFinite(numericPrice) || numericPrice < 0) return setError("Enter a valid non-negative price.");
     if (!Number.isInteger(numericStock) || numericStock < 0) return setError("Stock must be a whole number of 0 or more.");
-    if (!Number.isInteger(numericCategoryId) || numericCategoryId < 1) return setError("Enter a valid category ID.");
+    if (!categories.some((category) => category.id === numericCategoryId)) return setError("Select a valid product category.");
     if (!image) return setError("Please select a product image.");
     if (!allowedImageTypes[image.type]) return setError("Use a JPG, PNG, or WebP image.");
     if (image.size > maxImageSize) return setError("Image must be 5 MB or smaller.");
@@ -178,9 +202,22 @@ export default function AddProduct() {
             <div><label htmlFor="product-stock">Stock</label><input id="product-stock" type="number" min="0" step="1" value={stock} onChange={(event) => setStock(event.target.value)} required /></div>
           </div>
 
-          <label htmlFor="product-category">Category ID</label>
-          <input id="product-category" type="number" min="1" step="1" value={categoryId} onChange={(event) => setCategoryId(event.target.value)} placeholder="Example: 1" required />
-          <small className="auth-hint">Choose an ID from the categories table.</small>
+          <label htmlFor="product-category">Product category</label>
+          <select
+            id="product-category"
+            value={categoryId}
+            onChange={(event) => setCategoryId(event.target.value)}
+            disabled={categoriesLoading || categories.length === 0}
+            required
+          >
+            <option value="">{categoriesLoading ? "Loading categories…" : "Select a category"}</option>
+            {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+          </select>
+          {categoriesError
+            ? <small className="category-error" role="alert">Could not load categories: {categoriesError}</small>
+            : categories.length === 0 && !categoriesLoading
+              ? <small className="category-error">No categories found. Add categories in Supabase first.</small>
+              : null}
 
           <label htmlFor="product-image">Product image</label>
           <div className="image-upload-box">
@@ -189,7 +226,7 @@ export default function AddProduct() {
             <small>JPG, PNG or WebP · up to 5 MB</small>
           </div>
 
-          <button className="auth-submit" type="submit" disabled={submitting}>
+          <button className="auth-submit" type="submit" disabled={submitting || categoriesLoading || categories.length === 0}>
             {submitting ? "Uploading and submitting…" : "Submit for Approval"}
           </button>
         </form>
