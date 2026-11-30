@@ -9,6 +9,8 @@ export default function ProductDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [product, setProduct] = useState<Product | null>(null);
+  const [shopId, setShopId] = useState<string | null>(null);
+  const [shopName, setShopName] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [imageFailed, setImageFailed] = useState(false);
@@ -28,6 +30,8 @@ export default function ProductDetails() {
       setLoading(true);
       setError("");
       setImageFailed(false);
+      setShopId(null);
+      setShopName("");
 
       try {
         const { data, error: queryError } = await supabase
@@ -38,8 +42,24 @@ export default function ProductDetails() {
           .maybeSingle();
 
         if (!active) return;
-        if (queryError) setError(queryError.message);
-        setProduct(data as Product | null);
+        if (queryError) throw queryError;
+        const productData = data as Product | null;
+        setProduct(productData);
+
+        if (productData?.seller_id) {
+          const { data: shop, error: shopError } = await supabase
+            .from("shops")
+            .select("id, shop_name")
+            .eq("seller_id", productData.seller_id)
+            .maybeSingle();
+
+          if (shopError) {
+            console.error("Could not load seller shop:", shopError.message);
+          } else if (active && shop) {
+            setShopId(shop.id);
+            setShopName(shop.shop_name);
+          }
+        }
       } catch (loadError) {
         if (active) setError(loadError instanceof Error ? loadError.message : "Could not load this product.");
       } finally {
@@ -103,6 +123,11 @@ export default function ProductDetails() {
             <h1>{product.name}</h1>
             <p className="product-detail-price">${Number(product.price).toFixed(2)}</p>
             <p className="product-detail-description">{product.description || "No description available."}</p>
+            {shopId && (
+              <Link className="product-shop-link" to={`/shop/${shopId}`}>
+                Visit {shopName}<span aria-hidden="true">→</span>
+              </Link>
+            )}
             <p className="product-detail-stock">Stock: {product.stock} {product.stock === 1 ? "item" : "items"}</p>
             {cartMessage && <p className="cart-message" role="alert">{cartMessage}</p>}
             <button className="product-detail-add" type="button" disabled={product.stock <= 0 || addingToCart} onClick={() => void handleAddToCart()}>

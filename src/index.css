@@ -131,6 +131,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .product-detail-info h1 { margin: 10px 0 0; color: #101828; font-size: clamp(27px,4vw,38px); line-height: 1.15; letter-spacing: -1px; }
 .product-detail-price { margin: 19px 0 0; color: #101828; font-size: 26px; font-weight: 800; }
 .product-detail-description { margin: 20px 0 0; color: #667085; font-size: 14px; line-height: 1.7; }
+.product-shop-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; color: #1764e8; font-size: 14px; font-weight: 600; text-decoration: none; }
+.product-shop-link:hover { text-decoration: underline; }
 .product-detail-stock { margin: 17px 0 0; color: #667085; font-size: 12px; }
 .product-detail-add { width: 100%; min-height: 48px; margin-top: 25px; border: 0; border-radius: 9px; background: #1764e8; color: white; font-size: 13px; font-weight: 700; cursor: pointer; }
 .product-detail-add:hover:not(:disabled) { background: #0f50c4; }
