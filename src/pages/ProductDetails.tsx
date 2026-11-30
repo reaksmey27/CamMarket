@@ -3,11 +3,14 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, ShoppingCart } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { addToCart } from "../services/cartService";
+import { addFavorite, removeFavorite } from "../services/favoriteService";
+import { useAuth } from "../context/AuthContext";
 import type { Product } from "../types/product";
 
 export default function ProductDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [product, setProduct] = useState<Product | null>(null);
   const [shopId, setShopId] = useState<string | null>(null);
   const [shopName, setShopName] = useState("");
@@ -15,7 +18,9 @@ export default function ProductDetails() {
   const [error, setError] = useState("");
   const [imageFailed, setImageFailed] = useState(false);
   const [addingToCart, setAddingToCart] = useState(false);
-  const [cartMessage, setCartMessage] = useState("");
+  const [isFavorite, setIsFavorite] = useState(false);
+  const [favoriteLoading, setFavoriteLoading] = useState(false);
+  const [actionMessage, setActionMessage] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -32,6 +37,7 @@ export default function ProductDetails() {
       setImageFailed(false);
       setShopId(null);
       setShopName("");
+      setIsFavorite(false);
 
       try {
         const { data, error: queryError } = await supabase
@@ -45,6 +51,21 @@ export default function ProductDetails() {
         if (queryError) throw queryError;
         const productData = data as Product | null;
         setProduct(productData);
+
+        if (user && productData) {
+          const { data: favorite, error: favoriteError } = await supabase
+            .from("favorites")
+            .select("id")
+            .eq("user_id", user.id)
+            .eq("product_id", productData.id)
+            .maybeSingle();
+
+          if (favoriteError) {
+            console.error("Could not check favorite status:", favoriteError.message);
+          } else if (active) {
+            setIsFavorite(Boolean(favorite));
+          }
+        }
 
         if (productData?.seller_id) {
           const { data: shop, error: shopError } = await supabase
@@ -69,12 +90,36 @@ export default function ProductDetails() {
 
     void loadProduct();
     return () => { active = false; };
-  }, [id]);
+  }, [id, user]);
+
+  async function handleFavorite() {
+    if (!user) {
+      navigate("/login");
+      return;
+    }
+    if (!product) return;
+
+    setFavoriteLoading(true);
+    try {
+      if (isFavorite) {
+        await removeFavorite(product.id);
+        setIsFavorite(false);
+      } else {
+        await addFavorite(product.id);
+        setIsFavorite(true);
+      }
+    } catch (favoriteError) {
+      console.error("Could not update favorite:", favoriteError);
+      setActionMessage(favoriteError instanceof Error ? favoriteError.message : "Could not update favorites.");
+    } finally {
+      setFavoriteLoading(false);
+    }
+  }
 
   async function handleAddToCart() {
     if (!product) return;
     setAddingToCart(true);
-    setCartMessage("");
+    setActionMessage("");
     try {
       await addToCart(product.id);
       navigate("/cart");
@@ -83,7 +128,7 @@ export default function ProductDetails() {
         navigate("/login");
         return;
       }
-      setCartMessage(error instanceof Error ? error.message : "Could not add this product to your cart.");
+      setActionMessage(error instanceof Error ? error.message : "Could not add this product to your cart.");
     } finally {
       setAddingToCart(false);
     }
@@ -129,10 +174,15 @@ export default function ProductDetails() {
               </Link>
             )}
             <p className="product-detail-stock">Stock: {product.stock} {product.stock === 1 ? "item" : "items"}</p>
-            {cartMessage && <p className="cart-message" role="alert">{cartMessage}</p>}
-            <button className="product-detail-add" type="button" disabled={product.stock <= 0 || addingToCart} onClick={() => void handleAddToCart()}>
-              {product.stock <= 0 ? "Out of Stock" : addingToCart ? "Adding…" : "Add to Cart"}
-            </button>
+            {actionMessage && <p className="cart-message" role="alert">{actionMessage}</p>}
+            <div className="product-detail-actions">
+              <button className="product-detail-add" type="button" disabled={product.stock <= 0 || addingToCart} onClick={() => void handleAddToCart()}>
+                {product.stock <= 0 ? "Out of Stock" : addingToCart ? "Adding…" : "Add to Cart"}
+              </button>
+              <button className={`product-detail-favorite ${isFavorite ? "favorited" : ""}`} type="button" disabled={favoriteLoading} onClick={() => void handleFavorite()} aria-pressed={isFavorite}>
+                {favoriteLoading ? "Please wait…" : isFavorite ? "♥ Remove Favorite" : "♡ Add to Favorites"}
+              </button>
+            </div>
           </div>
         </article>
       </div>
