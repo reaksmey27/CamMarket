@@ -141,6 +141,12 @@ footer { background: #07152f; color: #d0d5dd; padding: 28px 0; }
 .profile-email { margin: 0; color: #667085; font-size: 13px; overflow-wrap: anywhere; }
 .profile-info { display: flex; justify-content: space-between; gap: 12px; margin-top: 26px; padding: 14px; border: 1px solid #eaecf0; border-radius: 10px; color: #667085; text-align: left; font-size: 12px; }
 .profile-info strong { color: #344054; }
+.account-card h1 { margin-top: 8px; }
+.account-details { display: flex; flex-direction: column; gap: 0; margin: 22px 0 0; border: 1px solid #eaecf0; border-radius: 10px; text-align: left; }
+.account-details > div { display: flex; flex-direction: column; gap: 5px; padding: 13px 14px; }
+.account-details > div + div { border-top: 1px solid #eaecf0; }
+.account-details dt { color: #667085; font-size: 11px; }
+.account-details dd { margin: 0; color: #344054; font-size: 13px; overflow-wrap: anywhere; }
 .profile-signout { width: 100%; min-height: 45px; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 18px; border: 1px solid #fecdca; border-radius: 9px; background: #fff; color: #b42318; font-size: 13px; font-weight: 700; cursor: pointer; }
 .profile-signout:hover { background: #fef3f2; }
 .profile-signout:focus-visible { outline: 3px solid #fecdca; outline-offset: 2px; }
