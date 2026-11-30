@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { ArrowLeft, PackagePlus, Pencil, Trash2 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { supabase } from "../lib/supabase";
@@ -7,6 +7,8 @@ import type { Product } from "../types/product";
 
 export default function SellerDashboard() {
   const { user } = useAuth();
+  const location = useLocation();
+  const notice = (location.state as { notice?: string } | null)?.notice;
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [isSeller, setIsSeller] = useState(false);
@@ -101,11 +103,12 @@ export default function SellerDashboard() {
             <h1>Seller Dashboard</h1>
             <p>Manage your marketplace products and stock.</p>
           </div>
-          <button className="seller-add-button" type="button" disabled title="Product creation is coming in the next step">
+          <Link className="seller-add-button" to="/seller/products/new">
             <PackagePlus size={17} /> Add Product
-          </button>
+          </Link>
         </header>
 
+        {notice && <p className="seller-success" role="status">{notice}</p>}
         {error && <p className="seller-error" role="alert">{error}</p>}
 
         <section className="seller-stats" aria-label="Product totals">
