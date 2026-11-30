@@ -5,6 +5,7 @@ import { supabase } from "../lib/supabase";
 import { addToCart } from "../services/cartService";
 import { addFavorite, removeFavorite } from "../services/favoriteService";
 import { useAuth } from "../context/AuthContext";
+import ProductReviews from "../components/ProductReviews";
 import type { Product } from "../types/product";
 
 export default function ProductDetails() {
@@ -185,6 +186,7 @@ export default function ProductDetails() {
             </div>
           </div>
         </article>
+        <ProductReviews productId={product.id} />
       </div>
     </main>
   );
