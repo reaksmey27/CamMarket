@@ -14,6 +14,8 @@ export default function Category() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [sortBy, setSortBy] = useState<SortOption>("newest");
+  const [minPrice, setMinPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -71,6 +73,12 @@ export default function Category() {
     if (sortBy === "price_high") return Number(b.price) - Number(a.price);
     return 0;
   });
+  const filteredProducts = sortedProducts.filter((product) => {
+    const price = Number(product.price);
+    const matchesMin = minPrice === "" || price >= Number(minPrice);
+    const matchesMax = maxPrice === "" || price <= Number(maxPrice);
+    return matchesMin && matchesMax;
+  });
 
   return (
     <main className="category-page">
@@ -91,11 +99,19 @@ export default function Category() {
           </select>
         </div>
 
-        {sortedProducts.length === 0 ? (
-          <section className="category-empty-state"><ShoppingBag size={32} /><h2>No products here yet</h2><p>Check back later for new {category.name} products.</p></section>
+        <div className="category-price-filter">
+          <span>Price Range:</span>
+          <input type="number" min="0" step="0.01" placeholder="Min $" aria-label="Minimum price" value={minPrice} onChange={(event) => setMinPrice(event.target.value)} />
+          <span className="category-price-to">to</span>
+          <input type="number" min="0" step="0.01" placeholder="Max $" aria-label="Maximum price" value={maxPrice} onChange={(event) => setMaxPrice(event.target.value)} />
+          <button type="button" onClick={() => { setMinPrice(""); setMaxPrice(""); }}>Clear</button>
+        </div>
+
+        {filteredProducts.length === 0 ? (
+          <section className="category-empty-state"><ShoppingBag size={32} /><h2>{products.length === 0 ? "No products here yet" : "No products match your price range"}</h2><p>{products.length === 0 ? `Check back later for new ${category.name} products.` : "Adjust your minimum or maximum price, or clear the filters."}</p></section>
         ) : (
           <div className="category-product-grid">
-            {sortedProducts.map((product) => (
+            {filteredProducts.map((product) => (
               <Link className="category-product-card" key={product.id} to={`/product/${product.id}`}>
                 {product.image_url
                   ? <img src={product.image_url} alt={product.name} loading="lazy" />
