@@ -28,18 +28,29 @@ export default function SellerProfile() {
 
     async function loadProfile() {
       try {
-        const { data, error } = await supabase
+        const { data: profile, error: profileError } = await supabase
           .from("profiles")
-          .select("full_name, phone, role")
+          .select("role")
           .eq("id", userId)
           .maybeSingle();
-        if (error) throw error;
+        if (profileError) throw profileError;
         if (!active) return;
-        const seller = data?.role === "seller";
+        const seller = profile?.role === "seller";
         setIsSeller(seller);
-        if (seller && data) {
-          setShopName(data.full_name ?? "");
-          setPhone(data.phone ?? "");
+        if (seller) {
+          const { data: shop, error: shopError } = await supabase
+            .from("shops")
+            .select("shop_name, phone, description, location")
+            .eq("seller_id", userId)
+            .maybeSingle();
+          if (shopError) throw shopError;
+          if (!active) return;
+          if (shop) {
+            setShopName(shop.shop_name ?? "");
+            setPhone(shop.phone ?? "");
+            setDescription(shop.description ?? "");
+            setLocation(shop.location ?? "");
+          }
         }
       } catch (loadError) {
         if (active) {
@@ -70,15 +81,20 @@ export default function SellerProfile() {
     setIsError(false);
     try {
       const { data, error } = await supabase
-        .from("profiles")
-        .update({ full_name: normalizedName, phone: phone.trim() || null })
-        .eq("id", user.id)
+        .from("shops")
+        .upsert({
+          seller_id: user.id,
+          shop_name: normalizedName,
+          phone: phone.trim() || null,
+          description: description.trim() || null,
+          location: location.trim() || null,
+        }, { onConflict: "seller_id" })
         .select("id")
         .maybeSingle();
 
       if (error) throw error;
       if (!data) throw new Error("Profile was not updated. Check your account permissions.");
-      setMessage("Shop name and phone saved. Description and location are not saved yet.");
+      setMessage("Shop information saved successfully.");
     } catch (saveError) {
       setIsError(true);
       setMessage(saveError instanceof Error ? saveError.message : "Could not update seller profile.");
@@ -128,7 +144,6 @@ export default function SellerProfile() {
           <label htmlFor="seller-location">Shop location</label>
           <input id="seller-location" value={location} onChange={(event) => setLocation(event.target.value)} placeholder="Example: Phnom Penh" />
 
-          <p className="seller-profile-note">Shop description and location are form-only for now. Only the shop name and phone number are saved.</p>
           <button className="auth-submit" type="submit" disabled={saving}>{saving ? "Saving…" : "Save Profile"}</button>
         </form>
       </section>
