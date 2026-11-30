@@ -1,15 +1,19 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, ShoppingCart } from "lucide-react";
 import { supabase } from "../lib/supabase";
+import { addToCart } from "../services/cartService";
 import type { Product } from "../types/product";
 
 export default function ProductDetails() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [imageFailed, setImageFailed] = useState(false);
+  const [addingToCart, setAddingToCart] = useState(false);
+  const [cartMessage, setCartMessage] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -47,6 +51,24 @@ export default function ProductDetails() {
     return () => { active = false; };
   }, [id]);
 
+  async function handleAddToCart() {
+    if (!product) return;
+    setAddingToCart(true);
+    setCartMessage("");
+    try {
+      await addToCart(product.id);
+      navigate("/cart");
+    } catch (error) {
+      if (error instanceof Error && error.message === "Please log in first.") {
+        navigate("/login");
+        return;
+      }
+      setCartMessage(error instanceof Error ? error.message : "Could not add this product to your cart.");
+    } finally {
+      setAddingToCart(false);
+    }
+  }
+
   if (loading) {
     return <main className="product-detail-page"><p className="profile-loading">Loading product…</p></main>;
   }
@@ -82,8 +104,9 @@ export default function ProductDetails() {
             <p className="product-detail-price">${Number(product.price).toFixed(2)}</p>
             <p className="product-detail-description">{product.description || "No description available."}</p>
             <p className="product-detail-stock">Stock: {product.stock} {product.stock === 1 ? "item" : "items"}</p>
-            <button className="product-detail-add" type="button" disabled={product.stock <= 0}>
-              {product.stock > 0 ? "Add to Cart" : "Out of Stock"}
+            {cartMessage && <p className="cart-message" role="alert">{cartMessage}</p>}
+            <button className="product-detail-add" type="button" disabled={product.stock <= 0 || addingToCart} onClick={() => void handleAddToCart()}>
+              {product.stock <= 0 ? "Out of Stock" : addingToCart ? "Adding…" : "Add to Cart"}
             </button>
           </div>
         </article>

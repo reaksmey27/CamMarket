@@ -6,6 +6,7 @@ import {
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { getProducts } from "../services/productService";
+import { addToCart as addProductToCart, getCart } from "../services/cartService";
 import type { Product } from "../types/product";
 
 const categories = [
@@ -22,11 +23,12 @@ const categories = [
 export default function Home() {
   const [query, setQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
-  const [cartCount, setCartCount] = useState(3);
+  const [cartCount, setCartCount] = useState(0);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [productsLoading, setProductsLoading] = useState(true);
   const [productError, setProductError] = useState("");
+  const [addingToCartId, setAddingToCartId] = useState<string | null>(null);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [notice, setNotice] = useState("");
   const [avatarFailed, setAvatarFailed] = useState(false);
@@ -69,6 +71,23 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
+    let active = true;
+    if (loading) return () => { active = false; };
+    if (!user) {
+      setCartCount(0);
+      return () => { active = false; };
+    }
+
+    getCart().then((items) => {
+      if (active) setCartCount(items.reduce((sum, item) => sum + item.quantity, 0));
+    }).catch((error) => {
+      console.error("Could not load cart count:", error);
+    });
+
+    return () => { active = false; };
+  }, [loading, user]);
+
+  useEffect(() => {
     if (!profileMenuOpen) return;
 
     const closeOnOutsideClick = (event: PointerEvent) => {
@@ -92,10 +111,23 @@ export default function Home() {
     return matchesQuery && matchesCategory;
   }), [products, query, activeCategory]);
 
-  const addToCart = (name: string) => {
-    setCartCount((count) => count + 1);
-    setNotice(`${name} added to your cart`);
-    window.setTimeout(() => setNotice(""), 2200);
+  const handleAddToCart = async (productId: string, name: string) => {
+    setAddingToCartId(productId);
+    try {
+      await addProductToCart(productId);
+      setCartCount((count) => count + 1);
+      setNotice(`${name} added to your cart`);
+      window.setTimeout(() => setNotice(""), 2200);
+    } catch (error) {
+      if (error instanceof Error && error.message === "Please log in first.") {
+        navigate("/login");
+        return;
+      }
+      setNotice(error instanceof Error ? error.message : "Could not add this product to your cart.");
+      window.setTimeout(() => setNotice(""), 3000);
+    } finally {
+      setAddingToCartId(null);
+    }
   };
 
   const toggleFavorite = (id: string) => {
@@ -182,7 +214,7 @@ export default function Home() {
               <Link className="account-link" aria-label="Account" to="/login"><UserRound /></Link>
             ) : null}
             <button aria-label="Wishlist" onClick={() => setNotice(`You have ${favorites.length} saved products`)}><Heart /></button>
-            <button className="cart-button" aria-label="Shopping cart" onClick={() => setNotice(`Your cart has ${cartCount} items`)}>
+            <button className="cart-button" aria-label={`Shopping cart with ${cartCount} items`} onClick={() => navigate("/cart")}>
               <ShoppingCart /><span>{cartCount}</span>
             </button>
           </div>
@@ -278,7 +310,10 @@ export default function Home() {
                   {product.description && <p className="product-description">{product.description}</p>}
                   <div className="price-row"><b>${Number(product.price).toFixed(2)}</b></div>
                   <div className="stock-row">{product.stock} available</div>
-                  <button className="add-cart" onClick={() => addToCart(product.name)}>Add to cart <ShoppingCart size={15} /></button>
+                  <button className="add-cart" disabled={product.stock <= 0 || addingToCartId === product.id} onClick={() => void handleAddToCart(product.id, product.name)}>
+                    {product.stock <= 0 ? "Out of stock" : addingToCartId === product.id ? "Adding…" : "Add to cart"}
+                    <ShoppingCart size={15} />
+                  </button>
                 </div>
               </article>
             ))}
