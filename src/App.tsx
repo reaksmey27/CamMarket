@@ -1,13 +1,14 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight, Search, UserRound, Heart, ShoppingCart, Truck, Headphones,
-  ShieldCheck, RefreshCw, Tag, Menu, X, ChevronRight, ChevronDown, Star, MapPin, LogOut
+  ShieldCheck, RefreshCw, Tag, Menu, X, ChevronRight, Star, MapPin
 } from "lucide-react";
 import { Link, Route, Routes } from "react-router-dom";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "./lib/supabase";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import Profile from "./pages/Profile";
 
 const categories = [
   { name: "Electronics", icon: "🎧", tint: "blue" },
@@ -36,8 +37,6 @@ function HomePage() {
   const [notice, setNotice] = useState("");
   const [user, setUser] = useState<User | null>(null);
   const [avatarFailed, setAvatarFailed] = useState(false);
-  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
-  const profileMenuRef = useRef<HTMLDivElement>(null);
 
   const avatarUrl = typeof user?.user_metadata.avatar_url === "string"
     ? user.user_metadata.avatar_url
@@ -51,24 +50,6 @@ function HomePage() {
       : user?.email ?? "My profile";
 
   useEffect(() => setAvatarFailed(false), [avatarUrl]);
-
-  useEffect(() => {
-    if (!profileMenuOpen) return;
-
-    const closeOnOutsideClick = (event: PointerEvent) => {
-      if (!profileMenuRef.current?.contains(event.target as Node)) setProfileMenuOpen(false);
-    };
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setProfileMenuOpen(false);
-    };
-
-    document.addEventListener("pointerdown", closeOnOutsideClick);
-    document.addEventListener("keydown", closeOnEscape);
-    return () => {
-      document.removeEventListener("pointerdown", closeOnOutsideClick);
-      document.removeEventListener("keydown", closeOnEscape);
-    };
-  }, [profileMenuOpen]);
 
   useEffect(() => {
     let mounted = true;
@@ -100,12 +81,6 @@ function HomePage() {
 
   const toggleFavorite = (id: number) => {
     setFavorites((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
-  };
-
-  const handleSignOut = async () => {
-    const { error } = await supabase.auth.signOut();
-    setProfileMenuOpen(false);
-    setNotice(error ? error.message : "You have been signed out");
   };
 
   return (
@@ -145,39 +120,13 @@ function HomePage() {
 
           <div className="nav-actions">
             {user ? (
-              <div className="profile-control" ref={profileMenuRef}>
-                <button
-                  className="profile-trigger"
-                  type="button"
-                  aria-label="Open profile menu"
-                  aria-haspopup="menu"
-                  aria-expanded={profileMenuOpen}
-                  title={profileName}
-                  onClick={() => setProfileMenuOpen((open) => !open)}
-                >
+              <Link className="profile-avatar-link" to="/profile" aria-label={`Open ${profileName}'s profile`} title={profileName}>
                   <span className="nav-avatar">
                     {avatarUrl && !avatarFailed
                       ? <img src={avatarUrl} alt="" referrerPolicy="no-referrer" onError={() => setAvatarFailed(true)} />
                       : <UserRound aria-hidden="true" />}
                   </span>
-                  <span className="nav-user-name">{profileName}</span>
-                  <ChevronDown className="profile-chevron" aria-hidden="true" />
-                </button>
-                {profileMenuOpen && (
-                  <div className="profile-menu" role="menu" aria-label="Profile menu">
-                    <div className="profile-menu-heading">Profile</div>
-                    <div className="profile-menu-details">
-                      <strong>{profileName}</strong>
-                      <span>{user.email}</span>
-                    </div>
-                    <div className="profile-menu-divider" />
-                    <button className="profile-menu-logout" type="button" role="menuitem" onClick={handleSignOut}>
-                      <LogOut aria-hidden="true" />
-                      <span>Log out</span>
-                    </button>
-                  </div>
-                )}
-              </div>
+              </Link>
             ) : (
               <Link className="account-link" aria-label="Account" to="/login"><UserRound /></Link>
             )}
@@ -295,6 +244,7 @@ function App() {
       <Route path="/" element={<HomePage />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route path="/profile" element={<Profile />} />
       <Route path="*" element={<HomePage />} />
     </Routes>
   );
