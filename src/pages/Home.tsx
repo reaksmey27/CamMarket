@@ -3,9 +3,8 @@ import {
   ArrowRight, Search, UserRound, Heart, ShoppingCart, Truck, Headphones,
   ShieldCheck, RefreshCw, Tag, Menu, X, ChevronRight, Star, MapPin, LogOut
 } from "lucide-react";
-import { Link } from "react-router-dom";
-import type { User } from "@supabase/supabase-js";
-import { supabase } from "../lib/supabase";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 const categories = [
   { name: "Electronics", icon: "🎧", tint: "blue" },
@@ -32,10 +31,11 @@ export default function Home() {
   const [favorites, setFavorites] = useState<number[]>([]);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [notice, setNotice] = useState("");
-  const [user, setUser] = useState<User | null>(null);
   const [avatarFailed, setAvatarFailed] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const profileMenuRef = useRef<HTMLDivElement>(null);
+  const { user, loading, logout } = useAuth();
+  const navigate = useNavigate();
 
   const avatarUrl = typeof user?.user_metadata.avatar_url === "string"
     ? user.user_metadata.avatar_url
@@ -68,22 +68,6 @@ export default function Home() {
     };
   }, [profileMenuOpen]);
 
-  useEffect(() => {
-    let mounted = true;
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (mounted) setUser(session?.user ?? null);
-    });
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
-    });
-
-    return () => {
-      mounted = false;
-      subscription.unsubscribe();
-    };
-  }, []);
-
   const filteredProducts = useMemo(() => products.filter((product) => {
     const matchesQuery = product.name.toLowerCase().includes(query.toLowerCase());
     const matchesCategory = activeCategory === "All" || product.category === activeCategory;
@@ -101,9 +85,13 @@ export default function Home() {
   };
 
   const handleSignOut = async () => {
-    const { error } = await supabase.auth.signOut();
     setProfileMenuOpen(false);
-    setNotice(error ? error.message : "You have been signed out");
+    try {
+      await logout();
+      navigate("/login");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Unable to log out. Please try again.");
+    }
   };
 
   return (
@@ -142,7 +130,7 @@ export default function Home() {
           </label>
 
           <div className="nav-actions">
-            {user ? (
+            {!loading && user ? (
               <div className="profile-control" ref={profileMenuRef}>
                 <button
                   className="profile-avatar-button"
@@ -172,9 +160,9 @@ export default function Home() {
                   </div>
                 )}
               </div>
-            ) : (
+            ) : !loading ? (
               <Link className="account-link" aria-label="Account" to="/login"><UserRound /></Link>
-            )}
+            ) : null}
             <button aria-label="Wishlist" onClick={() => setNotice(`You have ${favorites.length} saved products`)}><Heart /></button>
             <button className="cart-button" aria-label="Shopping cart" onClick={() => setNotice(`Your cart has ${cartCount} items`)}>
               <ShoppingCart /><span>{cartCount}</span>

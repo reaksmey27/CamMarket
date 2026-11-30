@@ -1,34 +1,13 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { ArrowLeft, LogOut, ShoppingCart, UserRound } from "lucide-react";
-import type { User } from "@supabase/supabase-js";
-import { supabase } from "../lib/supabase";
+import { useAuth } from "../context/AuthContext";
 
 export default function Profile() {
   const navigate = useNavigate();
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
   const [avatarFailed, setAvatarFailed] = useState(false);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    let mounted = true;
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (!mounted) return;
-      setUser(session?.user ?? null);
-      setLoading(false);
-    });
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
-      setLoading(false);
-    });
-
-    return () => {
-      mounted = false;
-      subscription.unsubscribe();
-    };
-  }, []);
+  const { user, loading, logout } = useAuth();
 
   if (loading) {
     return <main className="auth-page"><p className="profile-loading">Loading profile…</p></main>;
@@ -49,12 +28,12 @@ export default function Profile() {
 
   async function handleSignOut() {
     setError("");
-    const { error: signOutError } = await supabase.auth.signOut();
-    if (signOutError) {
-      setError(signOutError.message);
-      return;
+    try {
+      await logout();
+      navigate("/login");
+    } catch (signOutError) {
+      setError(signOutError instanceof Error ? signOutError.message : "Unable to log out. Please try again.");
     }
-    navigate("/");
   }
 
   return (
