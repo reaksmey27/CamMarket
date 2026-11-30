@@ -117,8 +117,10 @@ footer { background: #07152f; color: #d0d5dd; padding: 28px 0; }
 .account-link { display: inline-flex; align-items: center; border: 0; background: transparent; color: #172033; padding: 4px; text-decoration: none; }
 .account-link:hover { color: #1764e8; }
 .nav-user { display: inline-flex; align-items: center; gap: 7px; max-width: 190px; color: #344054; font-size: 11px; }
-.nav-user svg { flex: 0 0 auto; }
-.nav-user-email { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-avatar { width: 32px; height: 32px; flex: 0 0 32px; display: grid; place-items: center; overflow: hidden; border: 1px solid #e4e7ec; border-radius: 50%; background: #f2f4f7; color: #667085; }
+.nav-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.nav-avatar svg { width: 17px; height: 17px; }
+.nav-user-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .logout-button { display: inline-flex; align-items: center; gap: 6px; color: #475467; font-size: 11px; white-space: nowrap; }
 .logout-button:hover { color: #b42318 !important; }
 .auth-page { min-height: 100vh; display: grid; place-items: center; padding: 32px 16px; background: linear-gradient(135deg,#f0f5ff 0%,#f8faff 55%,#edf3ff 100%); }
@@ -166,7 +168,7 @@ footer { background: #07152f; color: #d0d5dd; padding: 28px 0; }
   .main-nav a { height: 38px; width: 100%; }.main-nav a.active:after { display: none; }
   .search-box { order: 6; width: 100%; margin-bottom: 12px; display: none; }.main-nav.open + .search-box { display: flex; }
   .nav-actions { gap: 12px; }.nav-actions > .account-link { display: none; }
-  .nav-user { max-width: 32px; }.nav-user-email, .logout-button span { display: none; }
+  .nav-user { max-width: 32px; }.nav-user-name, .logout-button span { display: none; }
   .hero-grid { grid-template-columns: 1fr; padding-top: 42px; gap: 12px; }.hero-copy h1 { font-size: clamp(34px,7vw,47px); }
   .hero-art { height: 300px; }.laptop { width: 75%; height: 235px; }.laptop-screen { height: 220px; }.mini-content { height: 115px; }.mini-categories { font-size: 15px; }.phone { width: 112px; height: 230px; right: 5%; }.phone-promo { height: 88px; }.plant { font-size: 50px; }
   .category-grid { grid-template-columns: repeat(4,1fr); }.category-card { min-height: 94px; }

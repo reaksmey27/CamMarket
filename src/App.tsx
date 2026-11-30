@@ -35,6 +35,20 @@ function HomePage() {
   const [mobileMenu, setMobileMenu] = useState(false);
   const [notice, setNotice] = useState("");
   const [user, setUser] = useState<User | null>(null);
+  const [avatarFailed, setAvatarFailed] = useState(false);
+
+  const avatarUrl = typeof user?.user_metadata.avatar_url === "string"
+    ? user.user_metadata.avatar_url
+    : typeof user?.user_metadata.picture === "string"
+      ? user.user_metadata.picture
+      : "";
+  const profileName = typeof user?.user_metadata.full_name === "string"
+    ? user.user_metadata.full_name
+    : typeof user?.user_metadata.name === "string"
+      ? user.user_metadata.name
+      : user?.email ?? "My profile";
+
+  useEffect(() => setAvatarFailed(false), [avatarUrl]);
 
   useEffect(() => {
     let mounted = true;
@@ -111,9 +125,13 @@ function HomePage() {
           <div className="nav-actions">
             {user ? (
               <>
-                <span className="nav-user" title={user.email ?? "Signed in"}>
-                  <UserRound aria-hidden="true" />
-                  <span className="nav-user-email">{user.email ?? "Signed in"}</span>
+                <span className="nav-user" title={user.email ?? profileName}>
+                  <span className="nav-avatar">
+                    {avatarUrl && !avatarFailed
+                      ? <img src={avatarUrl} alt="" referrerPolicy="no-referrer" onError={() => setAvatarFailed(true)} />
+                      : <UserRound aria-hidden="true" />}
+                  </span>
+                  <span className="nav-user-name">{profileName}</span>
                 </span>
                 <button className="logout-button" aria-label="Sign out" title="Sign out" onClick={handleSignOut}>
                   <LogOut aria-hidden="true" />
