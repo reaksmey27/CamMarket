@@ -246,6 +246,33 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .edit-cancel-button { min-height: 47px; display: inline-flex; align-items: center; padding: 0 16px; border: 1px solid #d0d5dd; border-radius: 9px; color: #344054; text-decoration: none; font-size: 12px; }
 .seller-profile-card { max-width: 720px; }
 .seller-profile-note { margin: 7px 0 2px; color: #667085; font-size: 10px; line-height: 1.5; }
+.shop-page { min-height: 100vh; padding: 40px 24px 60px; background: #f5f7fc; }
+.shop-container { width: min(1180px,100%); margin: 0 auto; }
+.shop-profile-card { display: flex; align-items: flex-start; gap: 18px; margin: 22px 0 34px; padding: 27px; border: 1px solid #eef0f5; border-radius: 15px; background: white; }
+.shop-store-icon { width: 55px; height: 55px; flex: 0 0 55px; display: grid; place-items: center; border-radius: 14px; background: #eaf2ff; color: #1764e8; }
+.shop-store-icon svg { width: 26px; height: 26px; }
+.shop-profile-copy h1 { margin: 6px 0 0; color: #101828; font-size: 28px; letter-spacing: -.7px; }
+.shop-description { max-width: 760px; margin: 10px 0 0; color: #667085; font-size: 13px; line-height: 1.7; }
+.shop-contact-details { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 13px; color: #667085; font-size: 11px; }
+.shop-contact-details > span, .shop-contact-details > a { display: inline-flex; align-items: center; gap: 6px; color: inherit; text-decoration: none; }
+.shop-contact-details > a:hover { color: #1764e8; }
+.shop-products-heading { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.shop-products-heading h2 { margin: 4px 0 0; color: #101828; font-size: 21px; }
+.shop-products-heading > span { color: #667085; font-size: 11px; }
+.shop-product-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 15px; }
+.shop-product-card { overflow: hidden; border: 1px solid #eef0f5; border-radius: 13px; background: white; color: #101828; text-decoration: none; transition: .2s; }
+.shop-product-card:hover { transform: translateY(-3px); box-shadow: 0 10px 25px #10182810; }
+.shop-product-card > img, .shop-product-placeholder { width: 100%; height: 180px; display: grid; place-items: center; background: #f2f4f7; object-fit: cover; color: #98a2b3; }
+.shop-product-placeholder svg { width: 34px; height: 34px; }
+.shop-product-card > div:last-child { padding: 13px; }
+.shop-product-card h3 { overflow: hidden; margin: 0; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.shop-product-card strong { display: block; margin-top: 8px; font-size: 14px; }
+.shop-empty-products, .shop-empty-state { display: grid; justify-items: center; gap: 10px; padding: 42px 18px; border: 1px solid #eef0f5; border-radius: 13px; background: white; color: #667085; text-align: center; }
+.shop-empty-products svg, .shop-empty-state > svg { color: #98a2b3; }
+.shop-empty-products p, .shop-empty-state p { margin: 0; font-size: 12px; }
+.shop-empty-state { max-width: 500px; margin: 12vh auto 0; padding: 35px; }
+.shop-empty-state h1 { margin: 2px 0; color: #101828; font-size: 23px; }
+.shop-empty-state .button-primary { height: 42px; }
 footer { background: #07152f; color: #d0d5dd; padding: 28px 0; }
 .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; font-size: 11px; }
 .footer-brand strong { color: white; }.footer-brand small { color: #98a2b3; }.footer-inner p { margin: 0; }.footer-inner > span { color: #98a2b3; }
@@ -329,6 +356,7 @@ footer { background: #07152f; color: #d0d5dd; padding: 28px 0; }
   .product-detail-image { min-height: 280px; }
   .product-detail-image .product-image-placeholder { min-height: 280px; }
   .cart-layout { grid-template-columns: 1fr; }
+  .shop-product-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .seller-page { padding: 28px 16px; }
   .seller-stats { gap: 8px; }
   .seller-stats article { padding: 13px; }
@@ -347,6 +375,9 @@ footer { background: #07152f; color: #d0d5dd; padding: 28px 0; }
   .footer-inner { flex-wrap: wrap; }.footer-inner p { width: 100%; order: 3; }
 }
 @media (max-width: 480px) {
+  .shop-page { padding: 28px 16px 42px; }
+  .shop-profile-card { flex-direction: column; padding: 20px; }
+  .shop-profile-copy h1 { font-size: 24px; }
   .seller-heading { align-items: flex-start; flex-direction: column; }
   .seller-stats { grid-template-columns: 1fr; }
   .auth-card { padding: 28px 22px; }
