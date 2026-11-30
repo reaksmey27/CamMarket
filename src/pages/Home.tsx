@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   ArrowRight, Search, UserRound, Heart, ShoppingCart, Truck, Headphones,
   ShieldCheck, RefreshCw, Tag, Menu, X, ChevronRight, Star, MapPin, LogOut
@@ -149,6 +149,12 @@ export default function Home() {
     }
   };
 
+  const handleSearch = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const keyword = query.trim();
+    if (keyword) navigate(`/search?q=${encodeURIComponent(keyword)}`);
+  };
+
   const toggleFavorite = async (id: string) => {
     if (!user) {
       navigate("/login");
@@ -211,10 +217,10 @@ export default function Home() {
             <a href="#contact">Contact</a>
           </nav>
 
-          <label className="search-box">
+          <form className="search-box" role="search" onSubmit={handleSearch}>
             <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search products..." />
-            <Search size={19} />
-          </label>
+            <button className="search-submit" type="submit" aria-label="Search"><Search size={19} /></button>
+          </form>
 
           <div className="nav-actions">
             {!loading && user ? (
