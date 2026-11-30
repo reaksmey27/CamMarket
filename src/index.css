@@ -175,6 +175,9 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .category-page-heading { margin: 28px 0 22px; }
 .category-page-heading h1 { margin: 5px 0 4px; font-size: 30px; letter-spacing: -.8px; }
 .category-page-heading p { margin: 0; color: #667085; font-size: 13px; }
+.category-sort-row { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin: 0 0 20px; color: #667085; font-size: 12px; }
+.category-sort-row select { min-height: 42px; padding: 0 36px 0 12px; border: 1px solid #e4e7ec; border-radius: 9px; background: white; color: #344054; font: inherit; cursor: pointer; }
+.category-sort-row select:focus-visible { outline: 3px solid #1764e833; border-color: #1764e8; }
 .category-product-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 16px; }
 .category-product-card { overflow: hidden; border: 1px solid #eef0f5; border-radius: 14px; background: white; color: inherit; text-decoration: none; transition: .2s; }
 .category-product-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px #1018280d; }
