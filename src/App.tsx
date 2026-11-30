@@ -1,9 +1,11 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight, Search, UserRound, Heart, ShoppingCart, Truck, Headphones,
-  ShieldCheck, RefreshCw, Tag, Menu, X, ChevronRight, Star, MapPin
+  ShieldCheck, RefreshCw, Tag, Menu, X, ChevronRight, Star, MapPin, LogOut
 } from "lucide-react";
 import { Link, Route, Routes } from "react-router-dom";
+import type { User } from "@supabase/supabase-js";
+import { supabase } from "./lib/supabase";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 
@@ -32,6 +34,23 @@ function HomePage() {
   const [favorites, setFavorites] = useState<number[]>([]);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [notice, setNotice] = useState("");
+  const [user, setUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (mounted) setUser(session?.user ?? null);
+    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+    });
+
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
+  }, []);
 
   const filteredProducts = useMemo(() => products.filter((product) => {
     const matchesQuery = product.name.toLowerCase().includes(query.toLowerCase());
@@ -47,6 +66,11 @@ function HomePage() {
 
   const toggleFavorite = (id: number) => {
     setFavorites((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
+  };
+
+  const handleSignOut = async () => {
+    const { error } = await supabase.auth.signOut();
+    setNotice(error ? error.message : "You have been signed out");
   };
 
   return (
@@ -85,7 +109,20 @@ function HomePage() {
           </label>
 
           <div className="nav-actions">
-            <Link className="account-link" aria-label="Account" to="/login"><UserRound /></Link>
+            {user ? (
+              <>
+                <span className="nav-user" title={user.email ?? "Signed in"}>
+                  <UserRound aria-hidden="true" />
+                  <span className="nav-user-email">{user.email ?? "Signed in"}</span>
+                </span>
+                <button className="logout-button" aria-label="Sign out" title="Sign out" onClick={handleSignOut}>
+                  <LogOut aria-hidden="true" />
+                  <span>Sign out</span>
+                </button>
+              </>
+            ) : (
+              <Link className="account-link" aria-label="Account" to="/login"><UserRound /></Link>
+            )}
             <button aria-label="Wishlist" onClick={() => setNotice(`You have ${favorites.length} saved products`)}><Heart /></button>
             <button className="cart-button" aria-label="Shopping cart" onClick={() => setNotice(`Your cart has ${cartCount} items`)}>
               <ShoppingCart /><span>{cartCount}</span>
