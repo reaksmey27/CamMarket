@@ -45,6 +45,7 @@ export default function Register() {
           <input
             id="register-email"
             type="email"
+            placeholder="you@example.com"
             autoComplete="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
@@ -55,6 +56,7 @@ export default function Register() {
           <input
             id="register-password"
             type="password"
+            placeholder="Create a password"
             autoComplete="new-password"
             minLength={6}
             value={password}
