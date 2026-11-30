@@ -98,12 +98,16 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .product-card:hover { transform: translateY(-4px); box-shadow: 0 12px 28px #1018280d; }
 .product-image-wrap { height: 178px; position: relative; background: #f7f8fa; padding: 12px; }
 .product-image-wrap img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+.product-image-placeholder { width: 100%; height: 100%; display: grid; place-items: center; color: #98a2b3; background: #eef2f7; }
+.product-image-placeholder svg { width: 34px; height: 34px; }
 .favorite-button { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 50%; background: white; color: #667085; cursor: pointer; box-shadow: 0 2px 8px #10182812; }
 .favorite-button.favorited { color: #e11d48; }
 .product-badge { position: absolute; left: 12px; top: 12px; background: #eaf2ff; color: #1764e8; border-radius: 5px; padding: 5px 7px; font-size: 8px; font-weight: 800; }
 .product-info { padding: 12px 14px 14px; }
 .product-category { color: #98a2b3; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
 .product-info h3 { font-size: 13px; margin: 5px 0 9px; font-weight: 700; }
+.product-description { min-height: 30px; margin: 0 0 8px; color: #667085; font-size: 10px; line-height: 1.5; }
+.stock-row { margin-top: 6px; color: #667085; font-size: 10px; }
 .price-row { display: flex; align-items: center; gap: 9px; }.price-row b { font-size: 17px; }.price-row del { color: #98a2b3; font-size: 10px; }
 .rating-row { display: flex; align-items: center; gap: 7px; margin-top: 7px; }.stars { color: #f5a623; font-size: 13px; letter-spacing: 1px; }.rating-row small { color: #98a2b3; font-size: 10px; }
 .add-cart { width: 100%; margin-top: 12px; height: 36px; display: flex; justify-content: center; align-items: center; gap: 8px; border: 1px solid #d7e4ff; border-radius: 8px; background: #f5f8ff; color: #1764e8; font-size: 11px; font-weight: 700; cursor: pointer; }

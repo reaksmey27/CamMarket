@@ -5,6 +5,8 @@ import {
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { getProducts } from "../services/productService";
+import type { Product } from "../types/product";
 
 const categories = [
   { name: "Electronics", icon: "🎧", tint: "blue" },
@@ -17,18 +19,14 @@ const categories = [
   { name: "More", icon: "•••", tint: "gray" },
 ];
 
-const products = [
-  { id: 1, name: "Smart Watch Series 8", price: 199.99, old: 249.99, rating: 4.8, reviews: 120, category: "Electronics", image: "photo-1523275335684-37898b6baf30" },
-  { id: 2, name: "Wireless Earbuds", price: 59.99, old: 89.99, rating: 4.7, reviews: 95, category: "Electronics", image: "photo-1606220945770-b5b6c2c55bf1" },
-  { id: 3, name: "Laptop Backpack", price: 39.99, old: 59.99, rating: 4.6, reviews: 80, category: "Fashion", image: "photo-1553062407-98eeb64c6a62" },
-  { id: 4, name: "Digital Camera", price: 499.99, old: 599.99, rating: 4.9, reviews: 60, category: "Electronics", image: "photo-1516035069371-29a1b244cc32" },
-];
-
 export default function Home() {
   const [query, setQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
   const [cartCount, setCartCount] = useState(3);
-  const [favorites, setFavorites] = useState<number[]>([]);
+  const [favorites, setFavorites] = useState<string[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [productsLoading, setProductsLoading] = useState(true);
+  const [productError, setProductError] = useState("");
   const [mobileMenu, setMobileMenu] = useState(false);
   const [notice, setNotice] = useState("");
   const [avatarFailed, setAvatarFailed] = useState(false);
@@ -51,6 +49,26 @@ export default function Home() {
   useEffect(() => setAvatarFailed(false), [avatarUrl]);
 
   useEffect(() => {
+    let active = true;
+
+    async function loadProducts() {
+      try {
+        const data = await getProducts();
+        if (active) setProducts(data);
+      } catch (error) {
+        if (active) {
+          setProductError(error instanceof Error ? error.message : "Could not load products.");
+        }
+      } finally {
+        if (active) setProductsLoading(false);
+      }
+    }
+
+    void loadProducts();
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
     if (!profileMenuOpen) return;
 
     const closeOnOutsideClick = (event: PointerEvent) => {
@@ -70,9 +88,9 @@ export default function Home() {
 
   const filteredProducts = useMemo(() => products.filter((product) => {
     const matchesQuery = product.name.toLowerCase().includes(query.toLowerCase());
-    const matchesCategory = activeCategory === "All" || product.category === activeCategory;
+    const matchesCategory = activeCategory === "All" || product.category?.name === activeCategory;
     return matchesQuery && matchesCategory;
-  }), [query, activeCategory]);
+  }), [products, query, activeCategory]);
 
   const addToCart = (name: string) => {
     setCartCount((count) => count + 1);
@@ -80,7 +98,7 @@ export default function Home() {
     window.setTimeout(() => setNotice(""), 2200);
   };
 
-  const toggleFavorite = (id: number) => {
+  const toggleFavorite = (id: string) => {
     setFavorites((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
   };
 
@@ -237,24 +255,35 @@ export default function Home() {
             <div><span className="eyebrow">HANDPICKED FOR YOU</span><h2>{activeCategory === "All" ? "Featured Products" : activeCategory}</h2></div>
             <button onClick={() => setActiveCategory("All")}>View All <ArrowRight size={17} /></button>
           </div>
-          <div className="product-grid">
-            {filteredProducts.length ? filteredProducts.map((product) => (
+          {productsLoading ? (
+            <div className="empty-state">Loading products…</div>
+          ) : productError ? (
+            <div className="empty-state product-error" role="alert">Could not load products: {productError}</div>
+          ) : filteredProducts.length ? (
+            <div className="product-grid">
+            {filteredProducts.map((product) => (
               <article className="product-card" key={product.id}>
                 <div className="product-image-wrap">
-                  <img src={`https://images.unsplash.com/${product.image}?auto=format&fit=crop&w=700&q=85`} alt={product.name} />
+                  {product.image_url
+                    ? <img src={product.image_url} alt={product.name} loading="lazy" />
+                    : <div className="product-image-placeholder" aria-label="No product image"><ShoppingCart /></div>}
                   <button className={`favorite-button ${favorites.includes(product.id) ? "favorited" : ""}`} onClick={() => toggleFavorite(product.id)} aria-label="Save product"><Heart size={18} fill={favorites.includes(product.id) ? "currentColor" : "none"} /></button>
-                  <span className="product-badge">LOCAL PICK</span>
+                  <span className="product-badge">{product.stock > 0 ? "IN STOCK" : "SOLD OUT"}</span>
                 </div>
                 <div className="product-info">
-                  <span className="product-category">{product.category}</span>
+                  {product.category?.name && <span className="product-category">{product.category.name}</span>}
                   <h3>{product.name}</h3>
-                  <div className="price-row"><b>${product.price.toFixed(2)}</b><del>${product.old.toFixed(2)}</del></div>
-                  <div className="rating-row"><span className="stars">★★★★★</span><small>({product.reviews})</small></div>
+                  {product.description && <p className="product-description">{product.description}</p>}
+                  <div className="price-row"><b>${Number(product.price).toFixed(2)}</b></div>
+                  <div className="stock-row">{product.stock} available</div>
                   <button className="add-cart" onClick={() => addToCart(product.name)}>Add to cart <ShoppingCart size={15} /></button>
                 </div>
               </article>
-            )) : <div className="empty-state">No products found. Try another search or category.</div>}
-          </div>
+            ))}
+            </div>
+          ) : (
+            <div className="empty-state">{products.length === 0 ? "No products available yet." : "No products found. Try another search or category."}</div>
+          )}
         </section>
       </main>
 
