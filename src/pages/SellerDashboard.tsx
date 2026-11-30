@@ -141,7 +141,7 @@ export default function SellerDashboard() {
                       <td><span className={`seller-status ${product.status}`}>{product.status}</span></td>
                       <td>
                         <div className="seller-actions">
-                          <button type="button" disabled title="Product editing is coming in a later step"><Pencil size={14} /> Edit</button>
+                          <Link className="seller-edit-link" to={`/seller/products/${product.id}/edit`}><Pencil size={14} /> Edit</Link>
                           <button type="button" className="delete" disabled={deletingId === product.id} onClick={() => void deleteProduct(product)}><Trash2 size={14} /> {deletingId === product.id ? "Deleting…" : "Delete"}</button>
                         </div>
                       </td>

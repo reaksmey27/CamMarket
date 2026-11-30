@@ -9,6 +9,7 @@ import ProductDetails from "./pages/ProductDetails";
 import Cart from "./pages/Cart";
 import SellerDashboard from "./pages/SellerDashboard";
 import AddProduct from "./pages/AddProduct";
+import EditProduct from "./pages/EditProduct";
 
 export default function App() {
   return (
@@ -24,6 +25,7 @@ export default function App() {
           <Route path="/cart" element={<Cart />} />
           <Route path="/seller/dashboard" element={<SellerDashboard />} />
           <Route path="/seller/products/new" element={<AddProduct />} />
+          <Route path="/seller/products/:id/edit" element={<EditProduct />} />
         </Route>
         <Route path="*" element={<Home />} />
       </Routes>
