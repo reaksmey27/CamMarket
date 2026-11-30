@@ -18,16 +18,34 @@ export default function Login() {
     setMessage("");
     setIsError(false);
 
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    setLoading(false);
-
-    if (error) {
+    try {
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      navigate("/");
+    } catch (error) {
       setIsError(true);
-      setMessage(error.message);
-      return;
+      setMessage(error instanceof Error ? error.message : "Unable to sign in. Please try again.");
+    } finally {
+      setLoading(false);
     }
+  }
 
-    navigate("/");
+  async function handleGoogleLogin() {
+    setLoading(true);
+    setMessage("");
+    setIsError(false);
+
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: window.location.origin },
+      });
+      if (error) throw error;
+    } catch (error) {
+      setIsError(true);
+      setMessage(error instanceof Error ? error.message : "Unable to start Google sign-in. Please try again.");
+      setLoading(false);
+    }
   }
 
   return (
@@ -63,10 +81,16 @@ export default function Login() {
           />
 
           <button className="auth-submit" type="submit" disabled={loading}>
-            {loading ? "Signing in…" : "Sign In"}
+            {loading ? "Please wait…" : "Sign In"}
           </button>
           {message && <p className={`auth-message ${isError ? "error" : ""}`} role="alert">{message}</p>}
         </form>
+
+        <div className="auth-divider"><span>or</span></div>
+        <button className="google-login" type="button" onClick={handleGoogleLogin} disabled={loading}>
+          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" />
+          <span>{loading ? "Connecting…" : "Continue with Google"}</span>
+        </button>
 
         <p className="auth-switch">New to CamMarket? <Link to="/register">Create an account</Link></p>
         <Link className="auth-home-link" to="/">← Back to marketplace</Link>

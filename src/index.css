@@ -139,6 +139,13 @@ footer { background: #07152f; color: #d0d5dd; padding: 28px 0; }
 .auth-switch a:hover { text-decoration: underline; }
 .auth-home-link { display: block; margin-top: 22px; color: #667085; text-align: center; text-decoration: none; font-size: 11px; }
 .auth-home-link:hover { color: #1764e8; }
+.auth-divider { display: flex; align-items: center; gap: 13px; margin: 20px 0; color: #98a2b3; font-size: 11px; }
+.auth-divider::before, .auth-divider::after { content: ""; height: 1px; flex: 1; background: #eaecf0; }
+.google-login { width: 100%; min-height: 47px; display: flex; align-items: center; justify-content: center; gap: 11px; border: 1px solid #d0d5dd; border-radius: 9px; background: white; color: #344054; font-size: 13px; font-weight: 600; cursor: pointer; }
+.google-login:hover:not(:disabled) { background: #f9fafb; border-color: #98a2b3; }
+.google-login:focus-visible { outline: 3px solid #1764e866; outline-offset: 2px; }
+.google-login:disabled { cursor: wait; opacity: .7; }
+.google-login img { width: 19px; height: 19px; }
 
 @media (max-width: 1100px) {
   .site-container { width: min(100% - 40px, 960px); }
